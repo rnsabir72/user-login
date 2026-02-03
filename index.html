@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #ffffff;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            transition: transform 0.2s;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        button.secondary {
+            background: #5a6268;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        button.danger {
+            background: #dc3545;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        button.success {
+            background: #218838;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        .student-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .student-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .student-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .student-card p {
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .badge-active {
+            background: #28a745;
+            color: white;
+        }
+        
+        .badge-inactive {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .message {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ddd;
+        }
+        
+        .tab {
+            padding: 12px 25px;
+            cursor: pointer;
+            background: #f8f9fa;
+            border: none;
+            border-radius: 5px 5px 0 0;
+            margin-right: 5px;
+            font-size: 16px;
+        }
+        
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .close {
+            cursor: pointer;
+            font-size: 24px;
+            color: #aaa;
+        }
+        
+        .close:hover {
+            color: #333;
+        }
+        
+        #apiStatus {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-left: 10px;
+        }
+        
+        #apiStatus.online {
+            background: #28a745;
+        }
+        
+        #apiStatus.offline {
+            background: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎓 Student Management System</h1>
+            <p>FastAPI + OOP Project <span id="apiStatus" class="offline"></span><span id="apiStatusText">Connecting...</span></p>
+        </header>
+        
+        <div id="message" class="message"></div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('students')">Students</button>
+            <button class="tab" onclick="showTab('add')">Add Student</button>
+            <button class="tab" onclick="showTab('login')">Login</button>
+        </div>
+        
+        <!-- Students Tab -->
+        <div id="students" class="tab-content active">
+            <div class="card">
+                <h2>All Students</h2>
+                <button class="success" onclick="loadStudents()">🔄 Refresh</button>
+                <div id="studentsList" class="student-grid">
+                    <p>Loading students...</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Add Student Tab -->
+        <div id="add" class="tab-content">
+            <div class="card">
+                <h2>Add New Student</h2>
+                <form id="addStudentForm" onsubmit="addStudent(event)">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="name" required minlength="2" maxlength="100">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" id="age" required min="16" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label>Grade Level</label>
+                        <select id="grade_level" required>
+                            <option value="freshman">Freshman</option>
+                            <option value="sophomore">Sophomore</option>
+                            <option value="junior">Junior</option>
+                            <option value="senior">Senior</option>
+                            <option value="graduate">Graduate</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="password" required minlength="6">
+                    </div>
+                    <button type="submit" class="success">➕ Add Student</button>
+                    <button type="reset" class="secondary">🔄 Clear</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Login Tab -->
+        <div id="login" class="tab-content">
+            <div class="card">
+                <h2>Login</h2>
+                <form id="loginForm" onsubmit="login(event)">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="loginEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                    <button type="submit" class="success">🔐 Login</button>
+                    <button type="button" class="secondary" onclick="logout()">🚪 Logout</button>
+                </form>
+                <div id="loginResult" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Student</h2>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <form id="editForm" onsubmit="updateStudent(event)">
+                <input type="hidden" id="editId">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="editName" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="editEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="number" id="editAge" required min="16" max="100">
+                </div>
+                <div class="form-group">
+                    <label>Grade Level</label>
+                    <select id="editGrade_level" required>
+                        <option value="freshman">Freshman</option>
+                        <option value="sophomore">Sophomore</option>
+                        <option value="junior">Junior</option>
+                        <option value="senior">Senior</option>
+                        <option value="graduate">Graduate</option>
+                    </select>
+                </div>
+                <button type="submit" class="success">💾 Save Changes</button>
+                <button type="button" class="secondary" onclick="closeModal()">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        let authToken = localStorage.getItem('token');
+        let currentUser = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            checkApiStatus();
+            loadStudents();
+            if (authToken) {
+                showMessage('Logged in successfully!', 'success');
+            }
+        });
+
+        // API Status
+        async function checkApiStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                if (response.ok) {
+                    document.getElementById('apiStatus').className = 'online';
+                    document.getElementById('apiStatusText').textContent = 'API Online';
+                    return true;
+                } else {
+                    throw new Error('API not responding');
+                }
+            } catch (error) {
+                document.getElementById('apiStatus').className = 'offline';
+                document.getElementById('apiStatusText').textContent = 'API Offline - Start server!';
+                return false;
+            }
+        }
+
+        // Tabs
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        // Messages
+        function showMessage(text, type) {
+            const msg = document.getElementById('message');
+            msg.textContent = text;
+            msg.className = `message ${type}`;
+            msg.style.display = 'block';
+            setTimeout(() => msg.style.display = 'none', 5000);
+        }
+
+        // Load Students
+        async function loadStudents() {
+            try {
+                const response = await fetch(`${API_BASE}/students/`);
+                if (!response.ok) throw new Error('Failed to load students');
+                const students = await response.json();
+                
+                const container = document.getElementById('studentsList');
+                if (students.length === 0) {
+                    container.innerHTML = '<p>No students found. Add some students!</p>';
+                    return;
+                }
+                
+                container.innerHTML = students.map(s => `
+                    <div class="student-card">
+                        <h3>${s.name}</h3>
+                        <p><strong>Email:</strong> ${s.email}</p>
+                        <p><strong>Age:</strong> ${s.age}</p>
+                        <p><strong>Grade:</strong> ${s.grade_level}</p>
+                        <p><strong>Status:</strong> <span class="badge ${s.is_active ? 'badge-active' : 'badge-inactive'}">${s.is_active ? 'Active' : 'Inactive'}</span></p>
+                        <p><strong>Created:</strong> ${new Date(s.created_at).toLocaleDateString()}</p>
+                        <div style="margin-top: 15px;">
+                            <button class="secondary" onclick="openEditModal(${s.id}, '${s.name}', '${s.email}', ${s.age}, '${s.grade_level}')">✏️ Edit</button>
+                            <button class="danger" onclick="deleteStudent(${s.id})">🗑️ Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                showMessage('Error loading students: ' + error.message, 'error');
+            }
+        }
+
+        // Add Student
+        async function addStudent(event) {
+            event.preventDefault();
+            
+            // Check if API is running
+            const apiOnline = await checkApiStatus();
+            if (!apiOnline) {
+                showMessage('❌ API is not running! Start it with: uvicorn main:app --reload', 'error');
+                return;
+            }
+            
+            const data = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                age: parseInt(document.getElementById('age').value),
+                grade_level: document.getElementById('grade_level').value,
+                password: document.getElementById('password').value
+            };
+            
+            try {
+                const response = await fetch(`${API_BASE}/students/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Failed to add student');
+                }
+                
+                showMessage('✅ Student added successfully!', 'success');
+                document.getElementById('addStudentForm').reset();
+                loadStudents();
+                showTab('students');
+            } catch (error) {
+                showMessage('❌ ' + error.message, 'error');
+            }
+        }
+
+        // Delete Student
+        async function deleteStudent(id) {
+            if (!confirm('Are you sure you want to delete this student?')) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/students/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!response.ok) throw new Error('Failed to delete student');
+                
+                showMessage('Student deleted successfully!', 'success');
+                loadStudents();
+            } catch (error) {
+                showMessage('Error: ' + error.message, 'error');
+            }
+        }
+
+        // Edit Modal
+        function openEditModal(id, name, email, age, grade_level) {
+            document.getElementById('editId').value = id;
+            document.getElementById('editName').value = name;
+            document.getElementById('editEmail').value = email;
+            document.getElementById('editAge').value = age;
+            document.getElementById('editGrade_level').value = grade_level;
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('editModal').classList.remove('active');
+        }
+
+        // Update Student
+        async function updateStudent(event) {
+            event.preventDefault();
+            const id = document.getElementById('editId').value;
+            const data = {
+                name: document.getElementById('editName').value,
+                email: document.getElementById('editEmail').value,
+                age: parseInt(document.getElementById('editAge').value),
+                grade_level: document.getElementById('editGrade_level').value
+            };
+            
+            try {
+                const response = await fetch(`${API_BASE}/students/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Failed to update student');
+                }
+                
+                showMessage('Student updated successfully!', 'success');
+                closeModal();
+                loadStudents();
+            } catch (error) {
+                showMessage('Error: ' + error.message, 'error');
+            }
+        }
+
+        // Login
+        async function login(event) {
+            event.preventDefault();
+            const data = {
+                email: document.getElementById('loginEmail').value,
+                password: document.getElementById('loginPassword').value
+            };
+            
+            try {
+                const response = await fetch(`${API_BASE}/login/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Invalid email or password');
+                }
+                
+                const result = await response.json();
+                authToken = result.access_token;
+                localStorage.setItem('token', authToken);
+                
+                document.getElementById('loginResult').innerHTML = `
+                    <p style="color: #28a745; font-weight: bold;">✅ Login successful!</p>
+                    <p>Token: ${result.access_token.substring(0, 20)}...</p>
+                `;
+                showMessage('Logged in successfully!', 'success');
+            } catch (error) {
+                document.getElementById('loginResult').innerHTML = `
+                    <p style="color: #dc3545;">❌ ${error.message}</p>
+                `;
+                showMessage('Login failed: ' + error.message, 'error');
+            }
+        }
+
+        // Logout
+        function logout() {
+            authToken = null;
+            localStorage.removeItem('token');
+            document.getElementById('loginForm').reset();
+            document.getElementById('loginResult').innerHTML = '';
+            showMessage('Logged out successfully!', 'success');
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
